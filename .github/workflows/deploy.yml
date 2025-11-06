@@ -1,0 +1,44 @@
+# نامی برای گردش کار شما
+name: Build and Deploy React App
+
+# تعیین اینکه این گردش کار چه زمانی اجرا شود
+on:
+  # با هر بار push به شاخه اصلی اجرا می‌شود
+  push:
+    branches:
+      - main
+
+# وظایفی که باید اجرا شوند
+jobs:
+  build-and-deploy:
+    # روی سیستم‌عامل ubuntu اجرا می‌شود
+    runs-on: ubuntu-latest
+
+    # مراحل اجرای وظیفه
+    steps:
+      # مرحله ۱: دریافت کدهای پروژه
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # مرحله ۲: نصب Node.js و فعال‌سازی کش
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # مرحله ۳: نصب وابستگی‌های پروژه
+      - name: Install dependencies
+        run: npm install
+
+      # مرحله ۴: ساخت نسخه نهایی پروژه
+      - name: Build application
+        run: npm run build
+
+      # مرحله ۵: انتشار روی GitHub Pages
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # پوشه‌ای که فایل‌های نهایی در آن ساخته می‌شود (برای Vite این پوشه dist است)
+          publish_dir: ./dist
